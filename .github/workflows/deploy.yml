@@ -43,7 +43,42 @@ jobs:
           sed -i 's/"preloadEntriesOnStart":true/"preloadEntriesOnStart":false/g' deploy-package/server.js
 
 
-      - name: Deploy via FTP
+      # FTP bağlantısı zaman zaman kopabiliyor ("control socket" hatası). Her
+      # yükleme adımı başarısız olursa 3 kez denenir; böylece tek bir kopma
+      # yüzünden yarı-deploy (dosyalar yüklendi ama restart olmadı) yaşanmaz.
+      - name: Deploy via FTP (deneme 1/3)
+        id: ftp_main_1
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          local-dir: ./deploy-package/
+          server-dir: ./home/uniqueanalyse/portal.uniqueanalyse.com/
+          dangerous-clean-slate: false
+          exclude: |
+            .git*
+            .git*/**
+
+      - name: Deploy via FTP (deneme 2/3)
+        id: ftp_main_2
+        if: steps.ftp_main_1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          local-dir: ./deploy-package/
+          server-dir: ./home/uniqueanalyse/portal.uniqueanalyse.com/
+          dangerous-clean-slate: false
+          exclude: |
+            .git*
+            .git*/**
+
+      - name: Deploy via FTP (deneme 3/3)
+        if: steps.ftp_main_1.outcome == 'failure' && steps.ftp_main_2.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -63,7 +98,35 @@ jobs:
           mkdir -p restart-package/tmp
           date -u +"%Y-%m-%dT%H:%M:%SZ build:${GITHUB_SHA}" > restart-package/tmp/restart.txt
 
-      - name: Restart Passenger after file transfer
+      - name: Restart Passenger (deneme 1/3)
+        id: ftp_restart_1
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          local-dir: ./restart-package/
+          server-dir: ./home/uniqueanalyse/portal.uniqueanalyse.com/
+          state-name: .restart-sync-state.json
+          dangerous-clean-slate: false
+
+      - name: Restart Passenger (deneme 2/3)
+        id: ftp_restart_2
+        if: steps.ftp_restart_1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          local-dir: ./restart-package/
+          server-dir: ./home/uniqueanalyse/portal.uniqueanalyse.com/
+          state-name: .restart-sync-state.json
+          dangerous-clean-slate: false
+
+      - name: Restart Passenger (deneme 3/3)
+        if: steps.ftp_restart_1.outcome == 'failure' && steps.ftp_restart_2.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
