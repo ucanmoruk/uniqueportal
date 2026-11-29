@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { SmartTable, type SmartColumn } from "@/components/smart-table";
 import { StatusBadge } from "@/components/ui/badge";
+import { FirmaFilter, useFirmaFilter } from "@/components/firma-filter";
 import { formatDate, formatTL } from "@/lib/utils";
 import { MailNotifyButton } from "@/components/mail-notify-button";
 import type { FaturaListItem } from "@/lib/repositories/fatura";
@@ -15,12 +17,24 @@ export function FaturalarTable({
   showProje?: boolean;
   isAdmin?: boolean;
 }) {
+  const { firmalar, selected, setSelected, filtered } = useFirmaFilter(
+    rows,
+    (r) => r["Müşteri"]
+  );
+
   const columns: SmartColumn<FaturaListItem>[] = [
     {
       key: "no",
       header: "Fatura No",
       accessor: (r) => r["Fatura No"],
-      cell: (r) => <span className="font-medium">{r["Fatura No"]}</span>,
+      cell: (r) => (
+        <Link
+          href={`/faturalar/${r.ID}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {r["Fatura No"]}
+        </Link>
+      ),
     },
     {
       key: "tarih",
@@ -29,12 +43,6 @@ export function FaturalarTable({
       cell: (r) => (
         <span className="text-muted-foreground">{formatDate(r.Tarih)}</span>
       ),
-    },
-    {
-      key: "musteri",
-      header: "Müşteri",
-      accessor: (r) => r["Müşteri"],
-      cell: (r) => r["Müşteri"] ?? "—",
     },
     ...(showProje
       ? ([
@@ -104,12 +112,15 @@ export function FaturalarTable({
   ];
 
   return (
-    <SmartTable
-      rows={rows}
-      columns={columns}
-      rowKey={(r, idx) => `${r.ID}-${idx}`}
-      searchPlaceholder="Fatura no, müşteri, proje…"
-      emptyMessage="Henüz fatura bulunmuyor."
-    />
+    <div className="space-y-3">
+      <FirmaFilter firmalar={firmalar} selected={selected} onChange={setSelected} />
+      <SmartTable
+        rows={filtered}
+        columns={columns}
+        rowKey={(r, idx) => `${r.ID}-${idx}`}
+        searchPlaceholder="Fatura no, proje…"
+        emptyMessage="Henüz fatura bulunmuyor."
+      />
+    </div>
   );
 }

@@ -334,7 +334,7 @@ export function SmartTable<T extends object>({
   }, [selectedKeys]);
 
   return (
-    <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
+    <div className="uq-cut rounded-lg border bg-card text-card-foreground shadow-sm">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between px-4 py-3 border-b bg-muted/30">
         <div className="relative w-full sm:max-w-sm">

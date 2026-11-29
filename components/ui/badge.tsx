@@ -44,7 +44,9 @@ export function StatusBadge({ value }: { value: string | null | undefined }) {
     lower.includes("aktif") ||
     lower.includes("ödendi") ||
     lower.includes("yanıtland") ||
-    lower.includes("tamamland")
+    lower.includes("tamamland") ||
+    lower.includes("raporland") ||
+    lower.includes("gönderil")
   )
     tone = "success";
   else if (lower.includes("yeni")) tone = "info";

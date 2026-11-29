@@ -76,11 +76,11 @@ export default async function BildirimlerPage() {
         <Card>
           <CardContent className="p-0">
             <ul className="divide-y">
-              {bildirimler.map((b) => {
+              {bildirimler.map((b, idx) => {
                 const Icon = BILDIRIM_ICONS[b.type];
                 const isUnread = lastSeen ? b.tarih > lastSeen : true;
                 return (
-                  <li key={b.id}>
+                  <li key={`${b.type}-${b.id}-${idx}`}>
                     <Link
                       href={b.link}
                       className={cn(

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { SmartTable, type SmartColumn } from "@/components/smart-table";
 import { StatusBadge } from "@/components/ui/badge";
+import { FirmaFilter, useFirmaFilter } from "@/components/firma-filter";
 import { formatDate } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 import type { TeklifListItem } from "@/lib/repositories/teklif";
@@ -14,6 +15,11 @@ export function TekliflerTable({
   rows: TeklifListItem[];
   showProje?: boolean;
 }) {
+  const { firmalar, selected, setSelected, filtered } = useFirmaFilter(
+    rows,
+    (r) => r["Müşteri"]
+  );
+
   const columns: SmartColumn<TeklifListItem>[] = [
     {
       key: "no",
@@ -28,12 +34,6 @@ export function TekliflerTable({
       cell: (r) => (
         <span className="text-muted-foreground">{formatDate(r.Tarih)}</span>
       ),
-    },
-    {
-      key: "musteri",
-      header: "Müşteri",
-      accessor: (r) => r["Müşteri"],
-      cell: (r) => r["Müşteri"] ?? "—",
     },
     ...(showProje
       ? ([
@@ -80,13 +80,16 @@ export function TekliflerTable({
   ];
 
   return (
-    <SmartTable
-      rows={rows}
-      columns={columns}
-      rowKey={(r, idx) => `${r.ID}-${idx}`}
-      searchPlaceholder="Teklif no, müşteri, proje, açıklama…"
-      emptyMessage="Henüz teklif bulunmuyor."
-      rowHref={(r) => `/teklifler/${r.ID}`}
-    />
+    <div className="space-y-3">
+      <FirmaFilter firmalar={firmalar} selected={selected} onChange={setSelected} />
+      <SmartTable
+        rows={filtered}
+        columns={columns}
+        rowKey={(r, idx) => `${r.ID}-${idx}`}
+        searchPlaceholder="Teklif no, proje, açıklama…"
+        emptyMessage="Henüz teklif bulunmuyor."
+        rowHref={(r) => `/teklifler/${r.ID}`}
+      />
+    </div>
   );
 }

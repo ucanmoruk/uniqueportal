@@ -273,9 +273,9 @@ export default async function OzetPage() {
                     </td>
                   </tr>
                 ) : (
-                  recents.map((r) => (
+                  recents.map((r, idx) => (
                     <tr
-                      key={r.ID}
+                      key={`${r.ID}-${idx}`}
                       className="border-b last:border-b-0 hover:bg-accent/30"
                     >
                       <td className="px-6 py-3 font-medium">{r["Talep No"]}</td>

@@ -187,7 +187,7 @@ export function GlobalSearch({ variant = "sidebar" }: { variant?: "sidebar" | "t
                   const meta = TYPE_META[r.type];
                   const Icon = meta.icon;
                   return (
-                    <li key={`${r.type}-${r.id}`}>
+                    <li key={`${r.type}-${r.id}-${idx}`}>
                       <button
                         type="button"
                         onMouseEnter={() => setActiveIdx(idx)}

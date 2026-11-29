@@ -158,10 +158,18 @@ export async function aramaYap(
       "Müşteri": string | null;
       Durum: string | null;
     }>(
-      `SELECT ID, \`Fatura No\`, \`Müşteri\`, Durum
-       FROM VIEW_FATURA
-       WHERE (\`Fatura No\` LIKE @like OR \`Müşteri\` LIKE @like)
-         ${faturaFilter}
+      // Fatura No bazında tekilleştir — VIEW_FATURA aynı faturayı birden çok
+      // ödeme-durumu satırıyla döndürür; mükerrer arama sonucunu önler.
+      `WITH ranked AS (
+         SELECT ID, \`Fatura No\`, \`Müşteri\`, Durum, Tarih,
+           ROW_NUMBER() OVER (
+             PARTITION BY \`Fatura No\` ORDER BY ID DESC
+           ) AS rn
+         FROM VIEW_FATURA
+         WHERE (\`Fatura No\` LIKE @like OR \`Müşteri\` LIKE @like)
+           ${faturaFilter}
+       )
+       SELECT ID, \`Fatura No\`, \`Müşteri\`, Durum FROM ranked WHERE rn = 1
        ORDER BY Tarih DESC, ID DESC
        LIMIT ${perSource}`,
       isAdmin(user) ? { like } : { like, firma: user.firmaAdi ?? "" }

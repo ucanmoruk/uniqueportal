@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/utils";
 import { Eye, FileText, Mail, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BulkMailModal } from "./bulk-mail-modal";
+import { FirmaFilter, useFirmaFilter } from "@/components/firma-filter";
 import type { RaporListItem } from "@/lib/repositories/rapor";
 
 function PdfViewerModal({
@@ -50,14 +51,18 @@ function PdfViewerModal({
 export function BelgelerTable({
   rows,
   showProje = false,
-  showMusteri = true,
   isAdmin = false,
 }: {
   rows: RaporListItem[];
   showProje?: boolean;
-  showMusteri?: boolean;
   isAdmin?: boolean;
 }) {
+  const {
+    firmalar,
+    selected: firmaSecili,
+    setSelected: setFirmaSecili,
+    filtered,
+  } = useFirmaFilter(rows, (r) => r["Müşteri"]);
   const [selected, setSelected] = React.useState<RaporListItem[]>([]);
   const [modalOpen, setModalOpen] = React.useState(false);
   const [pdfViewer, setPdfViewer] = React.useState<{
@@ -94,16 +99,6 @@ export function BelgelerTable({
       ),
       filterable: true,
     },
-    ...(showMusteri
-      ? ([
-          {
-            key: "musteri",
-            header: "Müşteri",
-            accessor: (r) => r["Müşteri"],
-            cell: (r) => r["Müşteri"] ?? "—",
-          },
-        ] satisfies SmartColumn<RaporListItem>[])
-      : []),
     ...(showProje
       ? ([
           {
@@ -151,6 +146,11 @@ export function BelgelerTable({
 
   return (
     <div className="space-y-3">
+      <FirmaFilter
+        firmalar={firmalar}
+        selected={firmaSecili}
+        onChange={setFirmaSecili}
+      />
       {isAdmin && selected.length > 0 && (
         <div className="border bg-primary-subtle/30 border-primary/30 px-4 py-3 flex items-center justify-between gap-3">
           <div className="text-sm">
@@ -177,10 +177,10 @@ export function BelgelerTable({
       )}
 
       <SmartTable
-        rows={rows}
+        rows={filtered}
         columns={columns}
         rowKey={(r, idx) => `${r.ID}-${idx}`}
-        searchPlaceholder="Belge no, müşteri, dosya adı…"
+        searchPlaceholder="Belge no, dosya adı…"
         emptyMessage="Henüz belge yok."
         selectable={isAdmin}
         onSelectionChange={setSelected}

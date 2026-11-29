@@ -20,6 +20,7 @@ import {
   Bell,
   PanelLeftClose,
   PanelLeftOpen,
+  PackageSearch,
 } from "lucide-react";
 import { UniqueLogo } from "@/components/unique-logo";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { href: "/ozet", label: "Dashboard", icon: LayoutDashboard, group: "Genel" },
   { href: "/talepler", label: "Test Talepleri", icon: FileText, group: "İşlemler" },
+  { href: "/urun-takibi", label: "Ürün Takibi", icon: PackageSearch, group: "İşlemler" },
   { href: "/teklifler", label: "Teklifler", icon: FileSpreadsheet, group: "İşlemler" },
   { href: "/faturalar", label: "Faturalar", icon: Receipt, group: "Finans" },
   { href: "/termin", label: "Termin Takibi", icon: Clock, group: "İşlemler" },
@@ -56,6 +58,7 @@ const GROUPS = ["Genel", "İşlemler", "Finans", "Yönetim", "Yardım", "Hesap"]
 const PAGE_TITLES: Record<string, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
   "/ozet": { label: "Dashboard", icon: LayoutDashboard },
   "/talepler": { label: "Test Talepleri", icon: FileText },
+  "/urun-takibi": { label: "Ürün Takibi", icon: PackageSearch },
   "/teklifler": { label: "Teklifler", icon: FileSpreadsheet },
   "/faturalar": { label: "Faturalar", icon: Receipt },
   "/termin": { label: "Termin Takibi", icon: Clock },

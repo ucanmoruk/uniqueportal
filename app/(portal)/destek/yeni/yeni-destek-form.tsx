@@ -194,12 +194,12 @@ export function YeniDestekForm({ items }: { items: UserRelatedItem[] }) {
                       </div>
                     ) : (
                       <ul className="py-1">
-                        {filtered.map((it) => {
+                        {filtered.map((it, idx) => {
                           const ItIcon = TYPE_ICON[it.type];
                           const isSel =
                             ilgili?.type === it.type && ilgili?.id === it.id;
                           return (
-                            <li key={`${it.type}-${it.id}`}>
+                            <li key={`${it.type}-${it.id}-${idx}`}>
                               <button
                                 type="button"
                                 onClick={() => {

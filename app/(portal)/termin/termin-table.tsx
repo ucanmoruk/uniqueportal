@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { SmartTable, type SmartColumn } from "@/components/smart-table";
 import { StatusBadge } from "@/components/ui/badge";
+import { FirmaFilter, useFirmaFilter } from "@/components/firma-filter";
 import { formatDate } from "@/lib/utils";
 import type { TerminListItem } from "@/lib/repositories/termin";
 
@@ -12,7 +14,11 @@ export function TerminTable({
   rows: TerminListItem[];
   showProje?: boolean;
 }) {
-  const now = Date.now();
+  const [now] = useState(() => Date.now());
+  const { firmalar, selected, setSelected, filtered } = useFirmaFilter(
+    rows,
+    (r) => r.Firma
+  );
 
   const columns: SmartColumn<TerminListItem>[] = [
     {
@@ -26,12 +32,6 @@ export function TerminTable({
       header: "Rapor No",
       accessor: (r) => r.RaporKodu ?? "",
       cell: (r) => r.RaporKodu ?? "—",
-    },
-    {
-      key: "firma",
-      header: "Firma",
-      accessor: (r) => r.Firma,
-      cell: (r) => r.Firma ?? "—",
     },
     ...(showProje
       ? ([
@@ -99,13 +99,16 @@ export function TerminTable({
   ];
 
   return (
-    <SmartTable
-      rows={rows}
-      columns={columns}
-      rowKey={(r, idx) => `${r.nID ?? r.ID ?? "x"}-${idx}`}
-      searchPlaceholder="Evrak/Rapor no, firma, numune, hizmet…"
-      pageSize={50}
-      emptyMessage="Henüz termin kaydı yok."
-    />
+    <div className="space-y-3">
+      <FirmaFilter firmalar={firmalar} selected={selected} onChange={setSelected} />
+      <SmartTable
+        rows={filtered}
+        columns={columns}
+        rowKey={(r, idx) => `${r.nID ?? r.ID ?? "x"}-${idx}`}
+        searchPlaceholder="Evrak/Rapor no, numune, hizmet…"
+        pageSize={50}
+        emptyMessage="Henüz termin kaydı yok."
+      />
+    </div>
   );
 }

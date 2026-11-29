@@ -293,14 +293,23 @@ export async function listUserRelatedItems(
     }
   }
 
+  // VIEW_FATURA her fatura için birden çok ödeme-durumu satırı döndürür;
+  // aynı fatura ID'si mükerrer gelmesin diye Fatura No bazında tekilleştiriyoruz
+  // (aksi halde React "duplicate key" uyarısı oluşur).
   const faturalar = await query<{
     ID: number;
     "Fatura No": string;
     Tarih: Date | null;
   }>(
-    `SELECT ID, \`Fatura No\`, Tarih
-     FROM VIEW_FATURA
-     WHERE FaturaFirmaID = @id OR Proje_ID = @id
+    `WITH ranked AS (
+       SELECT ID, \`Fatura No\`, Tarih,
+         ROW_NUMBER() OVER (
+           PARTITION BY \`Fatura No\` ORDER BY ID DESC
+         ) AS rn
+       FROM VIEW_FATURA
+       WHERE FaturaFirmaID = @id OR Proje_ID = @id
+     )
+     SELECT ID, \`Fatura No\`, Tarih FROM ranked WHERE rn = 1
      ORDER BY Tarih DESC, ID DESC
      LIMIT 50`,
     { id: user.id }

@@ -220,11 +220,11 @@ export function BildirimBell({
           </div>
         ) : (
           <ul className="divide-y">
-            {unread.map((b) => {
+            {unread.map((b, idx) => {
               const Icon = ICONS[b.type];
               const isUnread = true; // listede sadece okunmamışlar var
               return (
-                <li key={b.id}>
+                <li key={`${b.type}-${b.id}-${idx}`}>
                   <Link
                     href={b.link}
                     onClick={() => setOpen(false)}
