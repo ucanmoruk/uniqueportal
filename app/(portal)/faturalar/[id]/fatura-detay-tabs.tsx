@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { cn, formatTL } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/badge";
 import type { FaturaDetay } from "@/lib/repositories/fatura";
 
@@ -29,6 +29,14 @@ function formatPara(value: number, para: string | null): string {
 export function FaturaDetayTabs({ fatura }: { fatura: FaturaDetay }) {
   const [tab, setTab] = React.useState<TabKey>("urunler");
 
+  // "Fatura Detayları" yalnızca faturaya bağlı bir proforma varsa gösterilir.
+  const hasDetay = !!fatura.proforma || fatura.hizmetler.length > 0;
+
+  // Detay yoksa sekme gösterme — doğrudan bağlı ürünler listelenir.
+  if (!hasDetay) {
+    return <UrunlerPaneli fatura={fatura} />;
+  }
+
   const TABS: { key: TabKey; label: string; count?: number }[] = [
     { key: "urunler", label: "Bağlı Ürünler", count: fatura.urunler.length },
     { key: "detay", label: "Fatura Detayları" },
@@ -45,7 +53,7 @@ export function FaturaDetayTabs({ fatura }: { fatura: FaturaDetay }) {
               type="button"
               onClick={() => setTab(t.key)}
               className={cn(
-                "uq-cut-sm -mb-px px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors",
+                "-mb-px px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors",
                 active
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -77,13 +85,13 @@ export function FaturaDetayTabs({ fatura }: { fatura: FaturaDetay }) {
 function UrunlerPaneli({ fatura }: { fatura: FaturaDetay }) {
   if (fatura.urunler.length === 0) {
     return (
-      <div className="uq-cut border border-dashed border-border bg-muted/20 py-16 text-center text-sm text-muted-foreground">
+      <div className="border border-dashed border-border bg-muted/20 py-16 text-center text-sm text-muted-foreground">
         Bu faturaya bağlı ürün bulunamadı.
       </div>
     );
   }
   return (
-    <div className="uq-cut overflow-x-auto border border-border bg-card">
+    <div className="overflow-x-auto border border-border bg-card">
       <table className="w-full text-sm">
         <thead className="border-b bg-muted/30 font-mono text-muted-foreground">
           <tr className="text-left">
@@ -118,21 +126,6 @@ function DetayPaneli({ fatura }: { fatura: FaturaDetay }) {
   const p = fatura.proforma;
   const para = p?.ParaBirimi ?? fatura.hizmetler[0]?.ParaBirimi ?? null;
 
-  // Proforma eşleşmesi yoksa yalnız faturanın kendi tutarlarını göster.
-  if (!p && fatura.hizmetler.length === 0) {
-    return (
-      <div className="flex justify-end">
-        <div className="uq-cut w-full max-w-xs space-y-2 border border-border bg-card p-4 text-sm">
-          <TotalsRow label="Tutar" value={formatTL(Number(fatura.Tutar))} />
-          <TotalsRow label="KDV" value={formatTL(Number(fatura.KDV))} />
-          <div className="border-t pt-2">
-            <TotalsRow label="Genel Toplam" value={formatTL(Number(fatura.Toplam))} strong />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-5">
       {p && (
@@ -144,7 +137,7 @@ function DetayPaneli({ fatura }: { fatura: FaturaDetay }) {
       )}
 
       {fatura.hizmetler.length > 0 && (
-        <div className="uq-cut overflow-x-auto border border-border bg-card">
+        <div className="overflow-x-auto border border-border bg-card">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/30 font-mono text-muted-foreground">
               <tr className="text-left">
@@ -188,7 +181,7 @@ function DetayPaneli({ fatura }: { fatura: FaturaDetay }) {
       {/* Vergiler dahil toplamlar — proformadan aynen */}
       {p && (
         <div className="flex justify-end">
-          <div className="uq-cut w-full max-w-xs space-y-2 border border-border bg-card p-4 text-sm">
+          <div className="w-full max-w-xs space-y-2 border border-border bg-card p-4 text-sm">
             <TotalsRow label="Ara Toplam" value={formatPara(p.AraToplam, para)} />
             {p.IskontoTutar > 0 && (
               <TotalsRow label="İskonto" value={`- ${formatPara(p.IskontoTutar, para)}`} />

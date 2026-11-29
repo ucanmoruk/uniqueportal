@@ -449,14 +449,6 @@
     border: 1px solid var(--uq-color-border-default);
     border-radius: var(--uq-radius-md);
     overflow: hidden;
-    /* Sol üst köşe kesimi (chamfer) — UNIQUE kimlik motifi. */
-    clip-path: polygon(
-      var(--uq-cut-size, 14px) 0,
-      100% 0,
-      100% 100%,
-      0 100%,
-      0 var(--uq-cut-size, 14px)
-    );
   }
   .uq-card__header {
     padding: var(--uq-spacing-4) var(--uq-spacing-6);
@@ -484,26 +476,6 @@
     background: var(--uq-color-surface-tertiary);
   }
 
-  /* ---------- Köşe kesimi (chamfer) — UNIQUE kimlik motifi ----------
-   * Referans tasarımdaki "sol üst köşesi kesik" kart/tab/tablo görünümü.
-   * clip-path ile üst-sol köşeden diagonal kesim; her iki temada çalışır.
-   * Boyut --uq-cut-size ile ayarlanır (varsayılan 14px).
-   */
-  .uq-cut {
-    clip-path: polygon(
-      var(--uq-cut-size, 14px) 0,
-      100% 0,
-      100% 100%,
-      0 100%,
-      0 var(--uq-cut-size, 14px)
-    );
-  }
-  .uq-cut-sm {
-    clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
-  }
-  .uq-cut-lg {
-    clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%, 0 20px);
-  }
 
   /* ---------- Eyebrow / label helper ---------- */
   /* Uppercase tracked etiketler kimlik öğesi — mono. */

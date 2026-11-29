@@ -29,7 +29,7 @@ export function UrunDetayTabs({ urun }: { urun: UrunDetay }) {
               type="button"
               onClick={() => setTab(t.key)}
               className={cn(
-                "uq-cut-sm -mb-px px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors",
+                "-mb-px px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors",
                 active
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -79,12 +79,12 @@ function KabulPaneli({ urun }: { urun: UrunDetay }) {
                 key={k}
                 src={`/api/numune-foto/${urun.nID}?i=${k}`}
                 alt={`${urun.UrunAdi ?? "Ürün"} — görsel ${k + 1}`}
-                className="uq-cut w-full border border-border bg-muted/30 object-contain"
+                className="w-full border border-border bg-muted/30 object-contain"
               />
             ))}
           </div>
         ) : (
-          <div className="uq-cut flex aspect-square flex-col items-center justify-center gap-2 border border-border bg-muted/30 text-muted-foreground">
+          <div className="flex aspect-square flex-col items-center justify-center gap-2 border border-border bg-muted/30 text-muted-foreground">
             <ImageIcon className="size-8 opacity-40" />
             <span className="text-xs">Fotoğraf yok</span>
           </div>
@@ -146,7 +146,7 @@ function TestlerPaneli({ urun }: { urun: UrunDetay }) {
     );
   }
   return (
-    <div className="uq-cut overflow-x-auto border border-border bg-card">
+    <div className="overflow-x-auto border border-border bg-card">
       <table className="w-full text-sm">
         <thead className="bg-muted/30 text-muted-foreground border-b font-mono">
           <tr className="text-left">
@@ -214,7 +214,7 @@ function RaporlarPaneli({ urun }: { urun: UrunDetay }) {
             href={`/api/belge/${r.belgeId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="uq-cut flex items-center gap-3 border border-border bg-card px-4 py-3 transition-colors hover:bg-accent/40"
+            className="flex items-center gap-3 border border-border bg-card px-4 py-3 transition-colors hover:bg-accent/40"
           >
             <FileText className="size-5 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
@@ -266,7 +266,7 @@ function Field({
 
 function EmptyBox({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <div className="uq-cut flex flex-col items-center justify-center gap-3 border border-dashed border-border bg-muted/20 py-16 text-center text-muted-foreground">
+    <div className="flex flex-col items-center justify-center gap-3 border border-dashed border-border bg-muted/20 py-16 text-center text-muted-foreground">
       {icon}
       <span className="text-sm">{text}</span>
     </div>

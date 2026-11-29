@@ -65,7 +65,7 @@ export function FirmaFilter({
     return (
       <div
         className={cn(
-          "uq-cut-sm inline-flex items-center gap-2 border border-border bg-card px-3 py-2 text-sm",
+          "inline-flex items-center gap-2 border border-border bg-card px-3 py-2 text-sm",
           className
         )}
       >
@@ -101,7 +101,7 @@ export function FirmaFilter({
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "uq-cut-sm flex w-full items-center gap-2 border px-3 py-2 text-sm transition-colors",
+          "flex w-full items-center gap-2 border px-3 py-2 text-sm transition-colors",
           count > 0
             ? "border-primary/40 bg-primary-subtle/30"
             : "border-border bg-card hover:bg-accent/40"
