@@ -1,6 +1,7 @@
 import { query, queryOne } from "@/lib/db-mysql";
 import { isAdmin } from "@/lib/permissions";
 import type { SessionUser } from "@/types/db";
+import { listManuelUrunRaporlari } from "@/lib/repositories/rapor";
 
 /* ------------------------------------------------------------------ *
  * Ürün Takibi — NKR (Numune Kabul Raporu) merkezli ürün görünümü.
@@ -176,11 +177,11 @@ export interface UrunTest {
 }
 
 export interface UrunRapor {
-  onayId: number;
+  onayId: number | null;
   RaporKodu: string | null;
   RaporFormati: string | null;
   YayinTarihi: Date | null;
-  /** Belge proxy linki (negatif onay id → /api/belge). */
+  /** Belge proxy linki (NKR için negatif onay ID, manuel belge için pozitif ID). */
   belgeId: number;
 }
 
@@ -248,7 +249,7 @@ export async function getUrunDetay(
 
   if (!urun) return null;
 
-  const [kabulRows, numuneRows, testler, raporRows] = await Promise.all([
+  const [kabulRows, numuneRows, testler, raporRows, manuelRaporlar] = await Promise.all([
     query<UrunKabulDetay>(
       `SELECT KabulTarihi, KabulEdenAd, RaporFormati, Notlar
        FROM NKR_LabKabul WHERE NkrID = @id
@@ -299,6 +300,7 @@ export async function getUrunDetay(
        ORDER BY o.YayinTarihi DESC, o.ID DESC`,
       { id: nID }
     ).catch(() => []),
+    listManuelUrunRaporlari(user, nID),
   ]);
 
   return {
@@ -320,13 +322,22 @@ export async function getUrunDetay(
     kabul: kabulRows[0] ?? null,
     numune: numuneRows[0] ?? null,
     testler,
-    raporlar: raporRows.map((r) => ({
+    raporlar: [...raporRows.map((r) => ({
       onayId: r.onayId,
       RaporKodu: r.DisRaporKodu?.trim() || null,
       RaporFormati: r.RaporFormati,
       YayinTarihi: r.YayinTarihi,
       belgeId: -r.onayId, // negatif id → /api/belge NKR raporunu proxy'ler
-    })),
+    })), ...manuelRaporlar.map((r) => ({
+      onayId: null,
+      RaporKodu: r.RaporID?.trim() || String(r["Dosya No"] ?? r["Dosya Adı"] ?? "Rapor"),
+      RaporFormati: r["Dosya Türü"],
+      YayinTarihi: r.Tarih,
+      belgeId: r.ID,
+    }))].sort((a, b) =>
+      (b.YayinTarihi ? new Date(b.YayinTarihi).getTime() : 0) -
+      (a.YayinTarihi ? new Date(a.YayinTarihi).getTime() : 0)
+    ),
   };
 }
 

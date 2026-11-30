@@ -64,6 +64,24 @@ async function listManuelRaporlar(
   );
 }
 
+/** Ürünle açıkça eşleştirilmiş, kullanıcının Belgelerim'de görebildiği yüklemeler. */
+export async function listManuelUrunRaporlari(
+  user: SessionUser,
+  nkrId: number
+): Promise<RaporListItem[]> {
+  const scope = scopeByFirma(user, "musteri-proje");
+  return query<RaporListItem>(
+    `SELECT v.ID, v.Tarih, v.\`Dosya No\`, v.TalepNo, v.\`Müşteri\`, v.Proje,
+            v.\`Dosya Türü\`, v.\`Dosya Adı\`, v.RaporID, v.Yol
+     FROM VIEW_RAPOR v
+     WHERE v.Durum = 'Aktif' AND v.Yol LIKE 'http%'
+       AND EXISTS (SELECT 1 FROM Rapor r WHERE r.ID = v.ID AND r.NKRID = @nkrId)
+       AND ${scope.clause}
+     ORDER BY v.Tarih DESC, v.ID DESC`,
+    { ...scope.params, nkrId }
+  );
+}
+
 interface NkrRaw {
   OnayID: number;
   NkrID: number;

@@ -209,7 +209,7 @@ function RaporlarPaneli({ urun }: { urun: UrunDetay }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {urun.raporlar.map((r) => (
-        <li key={r.onayId}>
+        <li key={r.belgeId}>
           <a
             href={`/api/belge/${r.belgeId}`}
             target="_blank"
