@@ -218,8 +218,8 @@ function RaporlarPaneli({ urun }: { urun: UrunDetay }) {
           >
             <FileText className="size-5 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
-              <div className="font-mono text-sm font-medium truncate">
-                {r.RaporKodu ?? "Rapor"}
+              <div className="font-mono text-sm font-medium break-words">
+                {[r.RaporKodu ?? "Rapor", urun.UrunAdi].filter(Boolean).join(" - ")}
               </div>
               <div className="text-xs text-muted-foreground">
                 {[r.RaporFormati, formatDate(r.YayinTarihi)]

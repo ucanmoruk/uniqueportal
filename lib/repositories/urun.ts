@@ -330,7 +330,7 @@ export async function getUrunDetay(
       belgeId: -r.onayId, // negatif id → /api/belge NKR raporunu proxy'ler
     })), ...manuelRaporlar.map((r) => ({
       onayId: null,
-      RaporKodu: r.RaporID?.trim() || String(r["Dosya No"] ?? r["Dosya Adı"] ?? "Rapor"),
+      RaporKodu: r["Dosya No"] != null ? String(r["Dosya No"]).trim() || null : null,
       RaporFormati: r["Dosya Türü"],
       YayinTarihi: r.Tarih,
       belgeId: r.ID,
