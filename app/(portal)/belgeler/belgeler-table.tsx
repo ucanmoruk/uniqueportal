@@ -3,50 +3,12 @@
 import * as React from "react";
 import { SmartTable, type SmartColumn } from "@/components/smart-table";
 import { formatDate } from "@/lib/utils";
-import { Eye, FileText, Mail, X } from "lucide-react";
+import { Eye, FileText, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PdfViewerModal } from "@/components/pdf-viewer-modal";
 import { BulkMailModal } from "./bulk-mail-modal";
 import { FirmaFilter, useFirmaFilter } from "@/components/firma-filter";
 import type { RaporListItem } from "@/lib/repositories/rapor";
-
-function PdfViewerModal({
-  src,
-  title,
-  onClose,
-}: {
-  src: string;
-  title: string;
-  onClose: () => void;
-}) {
-  React.useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-5xl h-[90vh] bg-card border shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute -top-3 -right-3 z-10 inline-flex items-center justify-center size-8 rounded-full bg-card border shadow-md hover:bg-accent"
-        >
-          <X className="size-4" />
-        </button>
-        <iframe src={src} className="w-full h-full" title={title} />
-      </div>
-    </div>
-  );
-}
 
 export function BelgelerTable({
   rows,

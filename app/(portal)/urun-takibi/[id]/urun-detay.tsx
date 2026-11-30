@@ -5,6 +5,7 @@ import { FileText, ImageIcon, FlaskConical } from "lucide-react";
 import { cn, formatDate } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/badge";
 import type { UrunDetay } from "@/lib/repositories/urun";
+import { PdfViewerModal } from "@/components/pdf-viewer-modal";
 
 type TabKey = "kabul" | "testler" | "raporlar";
 
@@ -198,6 +199,7 @@ function TestlerPaneli({ urun }: { urun: UrunDetay }) {
 
 /* ---------------- Raporlar ---------------- */
 function RaporlarPaneli({ urun }: { urun: UrunDetay }) {
+  const [pdfViewer, setPdfViewer] = React.useState<{ src: string; title: string } | null>(null);
   if (urun.raporlar.length === 0) {
     return (
       <EmptyBox
@@ -207,14 +209,17 @@ function RaporlarPaneli({ urun }: { urun: UrunDetay }) {
     );
   }
   return (
+    <>
     <ul className="grid gap-3 sm:grid-cols-2">
       {urun.raporlar.map((r) => (
         <li key={r.belgeId}>
-          <a
-            href={`/api/belge/${r.belgeId}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 border border-border bg-card px-4 py-3 transition-colors hover:bg-accent/40"
+          <button
+            type="button"
+            onClick={() => setPdfViewer({
+              src: `/api/belge/${r.belgeId}`,
+              title: [r.RaporKodu ?? "Rapor", urun.UrunAdi].filter(Boolean).join(" - "),
+            })}
+            className="flex w-full items-center gap-3 border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-accent/40"
           >
             <FileText className="size-5 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
@@ -227,10 +232,18 @@ function RaporlarPaneli({ urun }: { urun: UrunDetay }) {
                   .join(" · ")}
               </div>
             </div>
-          </a>
+          </button>
         </li>
       ))}
     </ul>
+    {pdfViewer && (
+      <PdfViewerModal
+        src={pdfViewer.src}
+        title={pdfViewer.title}
+        onClose={() => setPdfViewer(null)}
+      />
+    )}
+    </>
   );
 }
 
