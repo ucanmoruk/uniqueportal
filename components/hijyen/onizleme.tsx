@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  ArrowRight,
   Bell,
   Building2,
   Clock,
@@ -104,6 +105,32 @@ export function HijyenOnizleme() {
                 </a>{" "}
                 bilgi alabilirsiniz.
               </p>
+            </div>
+
+            {/* Pazarlama çağrısı (müşteriye) */}
+            <div className="mb-6 border border-primary/40 bg-primary-subtle/30 px-4 py-4 sm:px-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center bg-primary/10 text-primary">
+                  <Radar className="size-5" />
+                </span>
+                <div>
+                  <p className="font-semibold text-foreground">
+                    Üretim yerinizin mikrobiyal risk haritasını siz de oluşturmak ister misiniz?
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-0.5">
+                    Tesisinize özel numune planı, kat planı üzerinde risk haritası ve aylık takip. Keşif görüşmesi için
+                    bizimle iletişime geçin.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="https://www.uniqueanalyse.com/hizmetler/uretim-yeri-hijyen-haritasi/#hizli-talep"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="uq-button uq-button--primary uq-button--size-lg shrink-0 no-underline self-start sm:self-auto"
+              >
+                İletişime geçin <ArrowRight className="size-4" />
+              </a>
             </div>
 
             {/* Başlık + tesis seçici */}
