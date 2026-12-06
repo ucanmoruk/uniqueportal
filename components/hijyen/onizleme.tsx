@@ -49,7 +49,7 @@ const SEKMELER: { id: Sekme; label: string }[] = [
   { id: "bildirimler", label: "Bildirim tercihleri" },
 ];
 
-export function HijyenOnizleme() {
+export function HijyenDemoIcerik() {
   const [sekme, setSekme] = React.useState<Sekme>("genel");
   const [turIndex, setTurIndex] = React.useState(SON_TUR);
   const [tipFiltre, setTipFiltre] = React.useState<"all" | NumuneTipi>("all");
@@ -83,12 +83,7 @@ export function HijyenOnizleme() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground lg:grid" style={{ gridTemplateColumns: "256px minmax(0,1fr)" }}>
-      <FauxSidebar />
-      <div className="flex flex-col min-w-0">
-        <FauxTopbar />
-        <main className="flex-1 min-w-0">
-          <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+    <>
             {/* Önizleme uyarısı */}
             <div className="mb-5 flex items-start gap-2.5 border border-primary/30 bg-primary-subtle/40 px-4 py-2.5 text-sm">
               <Info className="size-4 text-primary mt-0.5 shrink-0" />
@@ -201,6 +196,24 @@ export function HijyenOnizleme() {
             {sekme === "aksiyonlar" && <Aksiyonlar onNoktaSec={noktaSec} />}
             {sekme === "raporlar" && <Raporlar />}
             {sekme === "bildirimler" && <Bildirimler />}
+    </>
+  );
+}
+
+/**
+ * Herkese açık reklam/önizleme sayfası (/hijyen-onizleme) için sahte portal
+ * kabuğu. Portal içi sürüm (giriş arkasında, /hijyen) gerçek kabuğu
+ * kullandığından yalnızca HijyenDemoIcerik'i render eder.
+ */
+export function HijyenOnizleme() {
+  return (
+    <div className="min-h-screen bg-background text-foreground lg:grid" style={{ gridTemplateColumns: "256px minmax(0,1fr)" }}>
+      <FauxSidebar />
+      <div className="flex flex-col min-w-0">
+        <FauxTopbar />
+        <main className="flex-1 min-w-0">
+          <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+            <HijyenDemoIcerik />
           </div>
         </main>
       </div>
