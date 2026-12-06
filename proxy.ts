@@ -13,7 +13,11 @@ export default auth((req) => {
   const isAuthPage = pathname === "/giris";
   const isApiAuth = pathname.startsWith("/api/auth");
   const isPublicApi = pathname.startsWith("/api/public-");
+  // GEÇİCİ: Hijyen Haritası önizlemesi — giriş gerektirmeden gösterim için.
+  // Canlıya çıkmadan kaldırılmalı; gerçek modül /(portal) altında korunacak.
+  const isHijyenOnizleme = pathname.startsWith("/hijyen-onizleme");
   const isPublic =
+    isHijyenOnizleme ||
     pathname === "/" ||
     pathname === "/robots.txt" ||
     pathname.startsWith("/_next") ||
